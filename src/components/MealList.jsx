@@ -65,7 +65,6 @@ const MealList = ({ meals, onDelete, onEdit, isLoading, hasMore, onLoadMore }) =
         if (!editedCalories || editedCalories < 0) {
             toast.error("Calories must be a positive number");
             return;
-            console.log("Edit payload:", { mealId, newDescription, newCalories });
         }
 
         setLoading(true);
@@ -86,7 +85,7 @@ const MealList = ({ meals, onDelete, onEdit, isLoading, hasMore, onLoadMore }) =
         try {
             await onDelete(mealId);
             toast.success("Meal deleted successfully");
-        } catch (error) {
+        } catch {
             toast.error("Failed to delete meal");
         }
     };

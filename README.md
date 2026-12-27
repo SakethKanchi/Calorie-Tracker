@@ -1,105 +1,38 @@
-# 🧠 Calorie Tracker
+<img src="docs/banner.webp" alt="Calorie Tracker banner">
 
-An AI-powered calorie tracking web app that helps users log meals in natural language and track their daily intake effortlessly. Built with React, Tailwind CSS, and Supabase — featuring OpenAI integration for calorie estimation.
+# Calorie Tracker
 
----
+A React meal journal that records daily calories against a personal goal. It supports quick meal estimates and custom recipes.
 
-## ✨ Features
+![Daily calorie goal and meal log](screenshots/Tuesday_May_2025.png)
 
-- 📝 **Natural Language Input** – Log meals like “2 eggs and a banana” using plain text.
-- 🤖 **AI Calorie Estimation** – Uses OpenAI (GPT-3.5) to estimate calories for meals.
-- 👤 **User Authentication** – Secure login/signup powered by Supabase.
-- 📊 **Calorie Dashboard** – Visual summary of your daily intake with a reset at midnight.
-- ⚙️ **User Settings** – Set calorie goals and connect your own OpenAI API key.
-- 🎨 **Modern UI** – Responsive, dark-mode ready interface built with Tailwind CSS and Shadcn/UI.
+## Features
 
----
+- Sign up and sign in with Supabase Auth.
+- Estimate a meal from a short description, or add a recipe with manual or estimated calories.
+- Review meals by day and log saved meals or recipes again.
+- Change the calorie goal and switch between light and dark themes.
 
-## 🛠 Tech Stack
+## How it works
 
-| Layer       | Technology             |
-|-------------|------------------------|
-| Frontend    | React, Tailwind CSS, Shadcn/UI |
-| Backend     | Supabase (Auth + DB)   |
-| AI Engine   | OpenAI GPT-3.5         |
-| Hosting     | (Insert if deployed)   |
+Supabase stores meals, recipes, and settings. The browser sends meal or recipe descriptions directly to OpenAI to estimate calories. The OpenAI key entered in Settings is stored as text in `user_settings.openai_key` and cached in browser `localStorage` under `openai_key`. Masking it in Settings does not encrypt either copy.
 
----
+## Run it
 
-## 🚶‍♂️ User Flow
-
-1. **Sign up / Log in** using Supabase Auth.
-2. **Input meals** in plain English.
-3. **AI calculates calories** and logs them to your account.
-4. **Daily view** of total calorie intake.
-5. **Set preferences**: daily goal, theme (coming soon), and your OpenAI API key.
-
----
-
-## ⚙️ Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/yourusername/calorie-tracker.git
-cd calorie-tracker
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Setup environment variables
-
-Create a `.env.local` file:
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-NEXT_PUBLIC_OPENAI_API_KEY=your_openai_key  # or leave blank for user input
-```
-
-### 4. Run the development server
-
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
----
+Open the URL Vite prints, sign up, and enter your OpenAI key in Settings to enable estimates. The app connects to the Supabase project configured in `src/supabaseClient.js`. To use your own project, update the URL and public client key there and provision the schema. The SQL files in `supabase/migrations/` describe it; their duplicate version and the cleanup statements before table creation need attention before running on a fresh project.
 
-## 🚧 Known Issues & To-Do
+## Project structure
 
-- 🛠️ AI calorie estimation needs improved prompt tuning.
-- 🎨 Minor UI bugs (theme toggle, layout fixes).
-- 🧹 Redundant code cleanup.
-- 💬 Enhance NLP for better food parsing.
+- `src/pages/` and `src/components/`: daily log, settings, and saved items.
+- `src/services/meals.js`: Supabase queries used by the daily log and meal forms.
+- `src/utils/estimateCalories.js`: OpenAI calorie estimates.
+- `supabase/migrations/`: tables and owner-scoped row policies.
 
----
+## Limits
 
-## 📦 Future Enhancements
-
-- 📷 Barcode scanning for packaged foods.
-- 🧮 Macronutrient tracking (protein, carbs, fats).
-- 📈 Historical data and progress charts.
-- 📲 Mobile app version.
-
----
-
-## 🧑‍💻 Contributing
-
-Pull requests are welcome! For major changes, please open an issue first.
-
-
----
-
-## 📸 Screenshots
-
-![Screenshot](./screenshots/Tuesday_May_2025.png)
-
----
-
-## 💬 Questions?
-
-Feel free to open an issue or reach out if you’d like to collaborate!
+Estimates are approximate and can be wrong. The app only logs new meals for today. The OpenAI key is accessible to scripts running on the same origin, and the app does not clear the cached key on sign-out. Use a restricted key and avoid shared browsers.

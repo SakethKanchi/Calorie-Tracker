@@ -19,7 +19,6 @@ import { Pencil, Trash2, Repeat } from "lucide-react";
 export default function SavedItems({ user, setView }) {
     const [meals, setMeals] = useState([]);
     const [recipes, setRecipes] = useState([]);
-    const [loading, setLoading] = useState(false);
     const [editingMeal, setEditingMeal] = useState(null);
     const [editingRecipe, setEditingRecipe] = useState(null);
     const [editDescription, setEditDescription] = useState("");
@@ -76,6 +75,20 @@ export default function SavedItems({ user, setView }) {
     };
 
 
+    const deleteItem = async (table, id) => {
+        const isMeal = table === "meals";
+        const item = isMeal ? "meal" : "recipe";
+        try {
+            const { error } = await supabase.from(table).delete().eq("id", id).eq("user_id", user.id);
+            if (error) throw error;
+            const setItems = isMeal ? setMeals : setRecipes;
+            setItems(items => items.filter(entry => entry.id !== id));
+            toast.success(`${isMeal ? "Meal" : "Recipe"} deleted`);
+        } catch {
+            toast.error(`Failed to delete ${item}`);
+        }
+    };
+
     const handleLogAgain = async (mealOrRecipe, isRecipe = false) => {
         const now = new Date();
         const today = now.toISOString().split("T")[0];
@@ -119,7 +132,6 @@ export default function SavedItems({ user, setView }) {
 
     useEffect(() => {
         const fetchData = async () => {
-            setLoading(true);
             try {
                 const { data: mealsData, error: mealsError } = await supabase
                     .from("meals")
@@ -143,8 +155,6 @@ export default function SavedItems({ user, setView }) {
             } catch (error) {
                 console.error("Fetch error:", error);
                 toast.error("Failed to load saved data");
-            } finally {
-                setLoading(false);
             }
         };
 
@@ -202,7 +212,7 @@ export default function SavedItems({ user, setView }) {
                                                     />
                                                     <Trash2
                                                         className="w-4 h-4 text-red-500 cursor-pointer"
-                                                        onClick={() => handleDeleteMeal(meal.id)}
+                                                        onClick={() => deleteItem("meals", meal.id)}
                                                     />
                                                 </div>
                                             </div>
@@ -245,7 +255,7 @@ export default function SavedItems({ user, setView }) {
                                                 />
                                                 <Trash2
                                                     className="w-4 h-4 text-red-500 cursor-pointer"
-                                                    onClick={() => handleDeleteRecipe(recipe.id)}
+                                                    onClick={() => deleteItem("recipes", recipe.id)}
                                                 />
                                             </div>
                                         </div>

@@ -11,9 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
 
+const maskKey = (key) => key ? `${key.slice(0, 4)}...${key.slice(-4)}` : "";
+
 const Settings = ({ user, open, onClose }) => {
     const [goal, setGoal] = useState("");
     const [apiKey, setApiKey] = useState("");
+    const [savedKey, setSavedKey] = useState("");
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -36,11 +39,8 @@ const Settings = ({ user, open, onClose }) => {
 
                 if (data) {
                     setGoal(data.calorie_goal || "");
-                    // Only show first 4 and last 4 characters of API key
-                    const maskedKey = data.openai_key
-                        ? `${data.openai_key.slice(0, 4)}...${data.openai_key.slice(-4)}`
-                        : "";
-                    setApiKey(maskedKey);
+                    setSavedKey(data.openai_key || "");
+                    setApiKey(maskKey(data.openai_key));
                 }
             } catch (err) {
                 console.error("Error in loadSettings:", err);
@@ -65,6 +65,9 @@ const Settings = ({ user, open, onClose }) => {
             return;
         }
 
+        // An untouched field still holds the masked key, so keep the stored one.
+        const keyToSave = apiKey === maskKey(savedKey) ? savedKey : apiKey;
+
         setLoading(true);
         try {
             const { error } = await supabase
@@ -72,7 +75,7 @@ const Settings = ({ user, open, onClose }) => {
                 .upsert({
                     user_id: user.id,
                     calorie_goal: parseInt(goal) || 2000,
-                    openai_key: apiKey,
+                    openai_key: keyToSave,
                     created_at: new Date().toISOString()
                 });
 
@@ -83,12 +86,14 @@ const Settings = ({ user, open, onClose }) => {
             }
 
             // Store in localStorage for immediate use
-            if (apiKey) {
-                localStorage.setItem("openai_key", apiKey);
+            if (keyToSave) {
+                localStorage.setItem("openai_key", keyToSave);
             } else {
                 localStorage.removeItem("openai_key");
             }
             localStorage.setItem("calorie_goal", goal);
+            setSavedKey(keyToSave);
+            setApiKey(maskKey(keyToSave));
             toast.success("Settings saved successfully!");
             onClose();
         } catch (err) {
