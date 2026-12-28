@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, sign up, and enter your OpenAI key in Settings to enable estimates. The app connects to the Supabase project configured in `src/supabaseClient.js`. To use your own project, update the URL and public client key there and provision the schema. The SQL files in `supabase/migrations/` describe it; their duplicate version and the cleanup statements before table creation need attention before running on a fresh project.
+Open the URL Vite prints, sign up, and enter your OpenAI key in Settings to enable estimates. The Supabase project in `src/supabaseClient.js` no longer exists, so create your own first, update the URL and public client key there, and provision the schema. The SQL files in `supabase/migrations/` describe it; their duplicate version and the cleanup statements before table creation need attention before running on a fresh project.
 
 ## Project structure
 
